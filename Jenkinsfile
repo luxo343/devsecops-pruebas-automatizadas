@@ -34,13 +34,14 @@ pipeline {
       }
     }
     stage('Security Test - ZAP') {
-      steps {
+    steps {
         sh '''
-          sleep 5
-          docker rm -f zap-scan || true
-          docker run --name zap-scan --network devsecops-net ghcr.io/zaproxy/zaproxy:stable zap-baseline.py -t "http://app-test:5000/hello?name=TEST" -r zap-report.html || true
-          docker cp zap-scan:/zap/wrk/zap-report.html zap-report.html
-          docker rm zap-scan
+            sleep 5
+            docker rm -f zap-scan || true
+            docker run --rm --name zap-scan --network devsecops-net \
+                -v "$(pwd):/zap/wrk" \
+                ghcr.io/zaproxy/zaproxy:stable \
+                zap-baseline.py -t "http://app-test:5000/hello?name=TEST" -r zap-report.html || true
         '''
         archiveArtifacts artifacts: 'zap-report.html', allowEmptyArchive: true
       }
