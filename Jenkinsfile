@@ -71,14 +71,15 @@ pipeline {
                     docker rm -f zap-scan || true
                     docker volume rm zap-wrk-vol || true
                     docker volume create zap-wrk-vol
+                    docker run --rm -v zap-wrk-vol:/mnt alpine sh -c "chmod 777 /mnt"
                     docker run --rm --name zap-scan --network devsecops-net \
                         -v zap-wrk-vol:/zap/wrk \
                         ghcr.io/zaproxy/zaproxy:stable \
                         zap-baseline.py -t "http://app-test:5000/hello?name=TEST" -r zap-report.html || true
-                    docker run --rm -v zap-wrk-vol:/from -v "$(pwd):/to" alpine \
-                        sh -c "cp /from/zap-report.html /to/zap-report.html 2>/dev/null || true"
+                    docker run --rm -v zap-wrk-vol:/from alpine \
+                        sh -c "cat /from/zap-report.html 2>/dev/null || true" > zap-report.html
                     docker volume rm zap-wrk-vol || true
-                    ls -la zap-report.html || true
+                    ls -lh zap-report.html || true
                 '''
                 archiveArtifacts artifacts: 'zap-report.html', allowEmptyArchive: true
             }
