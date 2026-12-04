@@ -11,7 +11,7 @@ pipeline {
     stage('Analyze') {
       steps {
         withSonarQubeEnv('sonarqube') {
-          sh '$SCANNER_HOME/bin/sonar-scanner -Dsonar.projectKey=devsecops-flask -Dsonar.projectName=devsecops-flask -Dsonar.sources=. -Dsonar.exclusions=venv/**,tests/**'
+          sh '$SCANNER_HOME/bin/sonar-scanner -Dsonar.projectKey=devsecops-flask -Dsonar.projectName=devsecops-flask -Dsonar.sources=. -Dsonar.exclusions=venv/**,tests/** -Dsonar.scm.disabled=true'
         }
       }
     }
