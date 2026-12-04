@@ -37,6 +37,7 @@ pipeline {
     steps {
         sh '''
             sleep 5
+            chmod 777 "$(pwd)"
             docker rm -f zap-scan || true
             docker run --rm --name zap-scan --network devsecops-net \
                 -v "$(pwd):/zap/wrk" \
