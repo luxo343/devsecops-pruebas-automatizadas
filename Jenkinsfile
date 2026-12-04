@@ -69,12 +69,16 @@ pipeline {
                 sh '''
                     sleep 5
                     docker rm -f zap-scan || true
-                    docker run -d --name zap-scan --network devsecops-net \
+                    docker volume rm zap-wrk-vol || true
+                    docker volume create zap-wrk-vol
+                    docker run --rm --name zap-scan --network devsecops-net \
+                        -v zap-wrk-vol:/zap/wrk \
                         ghcr.io/zaproxy/zaproxy:stable \
-                        zap-baseline.py -t "http://app-test:5000/hello?name=TEST" -r /tmp/zap-report.html || true
-                    docker wait zap-scan || true
-                    docker cp zap-scan:/tmp/zap-report.html ./zap-report.html || true
-                    docker rm -f zap-scan || true
+                        zap-baseline.py -t "http://app-test:5000/hello?name=TEST" -r zap-report.html || true
+                    docker run --rm -v zap-wrk-vol:/from -v "$(pwd):/to" alpine \
+                        sh -c "cp /from/zap-report.html /to/zap-report.html 2>/dev/null || true"
+                    docker volume rm zap-wrk-vol || true
+                    ls -la zap-report.html || true
                 '''
                 archiveArtifacts artifacts: 'zap-report.html', allowEmptyArchive: true
             }
